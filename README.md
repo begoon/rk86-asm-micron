@@ -37,7 +37,6 @@ just test     # тесты поведения
 | `docs/INTERNALS.md` | как она устроена, найденные ошибки |
 | `docs/EDITORS.md` | чем отличается редактор 1988 года |
 | `docs/SOURCES.md` | источники |
-| `docs/forum/` | черновики сообщений для форума nedopc.org |
 | `tools/roots.py` | поиск общих участков кода с другими программами |
 | `tests/` | тесты |
 | `tests/rk86/` | процессор и Монитор из [rk86-js](https://github.com/begoon/rk86-js) |
