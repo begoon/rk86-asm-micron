@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { asm, lineJson, type ListingArg } from "asm8080";
 import { Machine } from "./machine";
@@ -115,6 +115,29 @@ const BUILDS: [string, Build][] = [
 
 test("the source assembles to the original bytes", () => {
   expect(Buffer.from(assemble(source))).toEqual(Buffer.from(ORIGINAL.image));
+});
+
+describe("EDMASM.PKI is rebuilt from source", () => {
+  const edmasm = Buffer.from(program("EDMASM.PKI"));
+  const assembler = assemble(
+    source.replace(/^(text_start +equ )1900h/m, "$12100h"),
+  ).subarray(0x800);
+
+  test("the assembler of 1987 with the text at 2100H", () => {
+    expect(Buffer.from(assembler)).toEqual(edmasm.subarray(0x800));
+  });
+
+  // The editor of 1988 lives in the neighbouring rk86-disasm-micron.
+  const neighbour = join(ROOT, "../rk86-disasm-micron/src");
+  test.skipIf(!existsSync(neighbour))("with the editor of 1988", () => {
+    const part = (name: string) => readFileSync(join(neighbour, name), "utf8");
+    const editor = assemble(
+      part("ed-dssm.asm").replace(/^\s*include "(.+)"$/gm, (_, name) =>
+        part(name),
+      ),
+    ).subarray(0, 0x800);
+    expect(Buffer.concat([editor, assembler])).toEqual(edmasm);
+  });
 });
 
 /** Translates the text; the listing without CR, the errors and the code. */
